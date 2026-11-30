@@ -57,9 +57,20 @@ describe('identity resolver', () => {
   })
 
   it('uses the most specific known type in an array', () => {
-    expect(resolveIdentity({
+    const node = resolveIdentity({
       type: ['Organization', 'LocalBusiness', 'Store'],
-    }).define).toBe('LocalBusiness')
+    })
+
+    expect(node.define).toBe('LocalBusiness')
+    expect(node.input['@type']).toEqual(['Organization', 'LocalBusiness', 'Store'])
+    expect(node.input).not.toHaveProperty('type')
+  })
+
+  it('merges a `type` array into a custom @type', () => {
+    expect(resolveIdentity({
+      'type': ['Person', 'Patient'],
+      '@type': 'Person',
+    }).input['@type']).toEqual(['Person', 'Patient'])
   })
 
   it('defaults to an organization for unknown types', () => {

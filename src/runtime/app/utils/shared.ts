@@ -155,20 +155,37 @@ export function maybeAddIdentitySchemaOrg() {
       name: () => toValue(siteConfig.name),
       url: () => toValue(siteConfig.url),
     }
-    let identityTypes: unknown[]
+    // map the identity type to its schema.org resolver; defineX sets the
+    // `#identity` @id so WebSite/WebPage etc. can reference it as publisher/about.
+    const identityDefines: Record<string, (input: any) => any> = {
+      organization: schemaOrgVue.defineOrganization,
+      person: schemaOrgVue.definePerson,
+      localbusiness: schemaOrgVue.defineLocalBusiness,
+    }
+    const toTypes = (value: unknown) => [value].flat().filter((t): t is string => typeof t === 'string')
+    // in an array such as `['Organization', 'LocalBusiness']`, the last known entry is the most specific
+    const findKnownType = (types: string[]) => types.findLast(t => Object.hasOwn(identityDefines, t.toLowerCase()))
+    let identityType: string | undefined
     if (typeof identity !== 'string') {
       // unhead writes into nested values, such as `sameAs`, so copy them out of site config
       identityPayload = {
         ...identityPayload,
         ...resolveSiteConfigValue(identity),
       }
+      const types = toTypes(identity.type)
       // `type` picks the resolver. Without one, fall back to a known `@type`.
-      identityTypes = [identity.type, identity['@type']]
+      identityType = findKnownType(types) ?? findKnownType(toTypes(identity['@type']))
+      // keep every entry of a `type` array, such as `['LocalBusiness', 'Restaurant']`, in the output `@type`
+      if (Array.isArray(identity.type)) {
+        const merged = new Set(toTypes(identityPayload['@type']))
+        types.forEach(t => merged.add(t))
+        identityPayload['@type'] = [...merged]
+      }
       // Remove type from object to avoid invalid markup
       delete identityPayload.type
     }
     else {
-      identityTypes = [identity]
+      identityType = identity
     }
     if (siteConfig.twitter) {
       // without the @
@@ -180,16 +197,8 @@ export function maybeAddIdentitySchemaOrg() {
         ...new Set([...existing, `https://twitter.com/${id}`]),
       ]
     }
-    // map the identity type to its schema.org resolver; defineX sets the
-    // `#identity` @id so WebSite/WebPage etc. can reference it as publisher/about.
-    const identityDefines: Record<string, (input: any) => any> = {
-      organization: schemaOrgVue.defineOrganization,
-      person: schemaOrgVue.definePerson,
-      localbusiness: schemaOrgVue.defineLocalBusiness,
-    }
-    // a type may be an array, such as `['Organization', 'LocalBusiness']`: the last known entry is the most specific
-    const resolveDefine = (type: unknown) => [type].flat().map(t => typeof t === 'string' && identityDefines[t.toLowerCase()]).findLast(Boolean)
-    const defineIdentity = identityTypes.map(resolveDefine).find(Boolean) || schemaOrgVue.defineOrganization
+    const identityKey = identityType?.toLowerCase()
+    const defineIdentity = (identityKey && Object.hasOwn(identityDefines, identityKey) && identityDefines[identityKey]) || schemaOrgVue.defineOrganization
     useSchemaOrg([
       defineIdentity(identityPayload),
     ])
