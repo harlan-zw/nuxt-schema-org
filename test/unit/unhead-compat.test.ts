@@ -38,6 +38,17 @@ describe('resolveSerializableIdentityConfig', () => {
     })
   })
 
+  it('keeps the resolver type when a custom @type is set', () => {
+    expect(resolveSerializableIdentityConfig(definePerson({
+      '@type': ['Person', 'Patient'],
+      'name': 'Harlan',
+    }))).toEqual({
+      '@type': ['Person', 'Patient'],
+      'type': 'Person',
+      'name': 'Harlan',
+    })
+  })
+
   it('does not mutate the original identity node', () => {
     const identity = definePerson({ name: 'Harlan' })
 

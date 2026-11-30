@@ -155,19 +155,20 @@ export function maybeAddIdentitySchemaOrg() {
       name: () => toValue(siteConfig.name),
       url: () => toValue(siteConfig.url),
     }
-    let identityType: string
+    let identityTypes: unknown[]
     if (typeof identity !== 'string') {
       // unhead writes into nested values, such as `sameAs`, so copy them out of site config
       identityPayload = {
         ...identityPayload,
         ...resolveSiteConfigValue(identity),
       }
-      identityType = identity.type
+      // `type` picks the resolver. Without one, fall back to a known `@type`.
+      identityTypes = [identity.type, identity['@type']]
       // Remove type from object to avoid invalid markup
       delete identityPayload.type
     }
     else {
-      identityType = identity
+      identityTypes = [identity]
     }
     if (siteConfig.twitter) {
       // without the @
@@ -186,7 +187,9 @@ export function maybeAddIdentitySchemaOrg() {
       person: schemaOrgVue.definePerson,
       localbusiness: schemaOrgVue.defineLocalBusiness,
     }
-    const defineIdentity = identityDefines[identityType?.toLowerCase()] || schemaOrgVue.defineOrganization
+    // a type may be an array, such as `['Organization', 'LocalBusiness']`: the last known entry is the most specific
+    const resolveDefine = (type: unknown) => [type].flat().map(t => typeof t === 'string' && identityDefines[t.toLowerCase()]).findLast(Boolean)
+    const defineIdentity = identityTypes.map(resolveDefine).find(Boolean) || schemaOrgVue.defineOrganization
     useSchemaOrg([
       defineIdentity(identityPayload),
     ])
