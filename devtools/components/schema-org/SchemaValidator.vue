@@ -49,7 +49,7 @@ const overallStatus = computed(() => {
     return {
       variant: 'error' as const,
       icon: 'carbon:close-filled',
-      message: `Found ${summary.totalErrors} missing required property${summary.totalErrors > 1 ? 'ies' : 'y'} across ${summary.totalNodes} node${summary.totalNodes > 1 ? 's' : ''}`,
+      message: `Found ${summary.totalErrors} missing required propert${summary.totalErrors > 1 ? 'ies' : 'y'} across ${summary.totalNodes} node${summary.totalNodes > 1 ? 's' : ''}`,
     }
   }
 
@@ -57,7 +57,7 @@ const overallStatus = computed(() => {
     return {
       variant: 'warning' as const,
       icon: 'carbon:warning',
-      message: `${summary.totalWarnings} missing recommended property${summary.totalWarnings > 1 ? 'ies' : 'y'}, but all required fields present`,
+      message: `${summary.totalWarnings} missing recommended propert${summary.totalWarnings > 1 ? 'ies' : 'y'}, but all required fields present`,
     }
   }
 
