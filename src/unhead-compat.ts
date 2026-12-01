@@ -40,7 +40,8 @@ export function resolveSerializableIdentityConfig<T>(identity: T): T {
     ? resolverDefaults['@type'].at(-1)
     : resolverDefaults['@type']
 
-  if (resolvedType && !cloned.type && !cloned['@type'])
+  // A custom `@type` extends the node, it does not replace the resolver that `defineX` picked.
+  if (resolvedType && !cloned.type)
     cloned.type = resolvedType
 
   return cloned as T
