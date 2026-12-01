@@ -115,19 +115,23 @@ export function initSchemaOrgMeta(nuxtApp: NuxtApp) {
       schemaOrg: withoutUrl(resolveSchemaOrg()),
     },
   })
-  // `app:created` fires after every plugin, so hooks that user plugins register are in place
-  nuxtApp.hooks.hookOnce('app:created', async () => {
+  let patchId = 0
+  const patchTemplateParams = async () => {
+    const id = ++patchId
+    const schemaOrg = await resolveSchemaOrgWithHook()
+    if (id !== patchId)
+      return
     templateParamEntry.patch({
-      templateParams: { schemaOrg: await resolveSchemaOrgWithHook() },
+      templateParams: { schemaOrg },
     })
-  })
-  // only watch for siteConfig changes on the client to avoid leaking reactive scopes during SSR
+  }
+  // `app:created` fires after every plugin, so hooks that user plugins register are in place
+  nuxtApp.hooks.hookOnce('app:created', patchTemplateParams)
+  // only watch on the client to avoid leaking reactive scopes during SSR
   if (import.meta.client) {
-    watch(() => siteConfig, async () => {
-      templateParamEntry.patch({
-        templateParams: { schemaOrg: await resolveSchemaOrgWithHook() },
-      })
-    }, { deep: true })
+    watch(() => siteConfig, patchTemplateParams, { deep: true })
+    // `path` and the route meta are read once above, so client-side navigation needs a new patch
+    watch(() => route.path, patchTemplateParams)
   }
 }
 
