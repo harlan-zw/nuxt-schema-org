@@ -59,3 +59,32 @@ it('updates the template params path on client-side navigation', async () => {
     path: '/about',
   })
 })
+
+it('discards stale async hook resolutions after rapid navigation', async () => {
+  const deferred = new Map<string, () => void>()
+  initSchemaOrgMeta({
+    hooks: {
+      hookOnce: () => {},
+      callHook: async (_name: string, meta: { path: string }) => {
+        await new Promise<void>((resolve) => {
+          deferred.set(meta.path, resolve)
+        })
+      },
+    },
+  } as unknown as NuxtApp)
+
+  state.route!.path = '/slow'
+  await nextTick()
+  state.route!.path = '/fast'
+  await nextTick()
+
+  deferred.get('/fast')!()
+  await vi.waitFor(() => expect(state.patches).toHaveLength(1))
+  expect(state.patches[0].templateParams.schemaOrg.path).toBe('/fast')
+
+  deferred.get('/slow')!()
+  await new Promise(resolve => setTimeout(resolve, 0))
+
+  expect(state.patches).toHaveLength(1)
+  expect(state.patches.at(-1).templateParams.schemaOrg.path).toBe('/fast')
+})
