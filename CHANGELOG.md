@@ -1,3 +1,11 @@
+## 7.1.3
+
+[Compare changes](https://github.com/harlan-zw/nuxt-schema-org/compare/v7.1.2...v7.1.3)
+
+- Resolve identity types when a custom `@type` is configured and keep every entry of an identity `type` array. [#224](https://github.com/harlan-zw/nuxt-schema-org/pull/224)
+- Update `WebPage` `url` on client-side navigation and guard async meta patches against stale navigations. [#223](https://github.com/harlan-zw/nuxt-schema-org/pull/223)
+- Correct "property" pluralization in the DevTools schema validator summary. [#222](https://github.com/harlan-zw/nuxt-schema-org/pull/222)
+
 ## 7.1.2
 
 [Compare changes](https://github.com/harlan-zw/nuxt-schema-org/compare/v7.1.1...v7.1.2)
