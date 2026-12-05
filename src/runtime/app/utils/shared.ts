@@ -141,7 +141,11 @@ export function initSchemaOrgHead(nuxtApp: NuxtApp) {
   const siteConfig = useSiteConfig()
   const schemaOrgPlugin = schemaOrgVue.UnheadSchemaOrg as SchemaOrgPlugin
   head.use(
-    schemaOrgPlugin({} as _MetaInput, undefined, {
+    schemaOrgPlugin({
+      tagPosition: config.tagPosition === 'head'
+        ? 'head'
+        : undefined,
+    } as _MetaInput, undefined, {
       minify: config.minify,
       trailingSlash: siteConfig.trailingSlash,
     }),

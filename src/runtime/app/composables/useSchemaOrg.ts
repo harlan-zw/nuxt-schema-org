@@ -1,6 +1,7 @@
 import type { SchemaOrgNodeDefinition } from '@unhead/schema-org'
 import type { useSchemaOrg as _useSchemaOrg } from '@unhead/schema-org/vue'
 import type { ActiveHeadEntry, Script, UseHeadInput } from '@unhead/vue'
+import type { TagPosition } from 'unhead/types'
 import type { InjectionKey, MaybeRef } from 'vue'
 import { useHead, useNuxtApp } from 'nuxt/app'
 import { inject, isRef, toValue } from 'vue'
@@ -32,7 +33,18 @@ function localizeWebsiteNode(node: unknown, siteUrl: () => string): unknown {
   }
 }
 
-export function useSchemaOrg<T extends Input>(input: T): ActiveHeadEntry<UseHeadInput> | undefined {
+export interface UseSchemaOrgOptions {
+  /**
+   * Where to render the Schema.org `<script>` tag, overriding the `tagPosition` module option.
+   *
+   * All `useSchemaOrg()` calls on a page share one graph tag and the position of the last
+   * registered call is used, including calls that don't set one (they use the module option).
+   * A component calling `useSchemaOrg()` after the page can therefore undo the override.
+   */
+  tagPosition?: TagPosition['tagPosition']
+}
+
+export function useSchemaOrg<T extends Input>(input: T, options: UseSchemaOrgOptions = {}): ActiveHeadEntry<UseHeadInput> | undefined {
   const config = useSchemaOrgConfig()
   const nuxtApp = useNuxtApp()
   // When input is a ref (e.g. a computed), it needs special handling so the
@@ -68,6 +80,9 @@ export function useSchemaOrg<T extends Input>(input: T): ActiveHeadEntry<UseHead
     // @ts-expect-error untyped
     nodes,
     tagPriority: 'high',
+    ...(options.tagPosition
+      ? { tagPosition: options.tagPosition }
+      : {}),
     ...config.scriptAttributes,
   }
   // dev always needs it for the overlay; server doesn't need the direct
