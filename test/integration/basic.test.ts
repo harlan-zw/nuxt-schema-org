@@ -22,6 +22,13 @@ async function fetchClientScripts(path: string) {
 }
 
 describe('pages', () => {
+  it('renders the graph at the end of the body by default', async () => {
+    const html = await $fetch<string>('/')
+    const script = html.indexOf('<script type="application/ld+json"')
+    expect(script).toBeGreaterThan(html.indexOf('</head>'))
+    expect(script).toBeLessThan(html.indexOf('</body>'))
+  })
+
   it('render index', async () => {
     const schema = await $fetchSchemaOrg('/')
 
