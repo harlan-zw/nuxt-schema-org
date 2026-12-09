@@ -31,8 +31,8 @@ const headSchema = z.object({
 export function asSchemaOrgCollection<T>(collection: Collection<T>): Collection<T> {
   console.warn('[schema-org] `asSchemaOrgCollection()` is deprecated. Use `defineSchemaOrgSchema()` in your collection schema instead. See https://nuxtseo.com/schema-org/guides/content')
   if (collection.type === 'page') {
-    // @ts-expect-error untyped
     collection.schema = collection.schema
+      // @ts-expect-error untyped
       ? schema.extend(collection.schema.shape)
       : schema
     // check if the schema has a 'head' entry, if not we'll add it

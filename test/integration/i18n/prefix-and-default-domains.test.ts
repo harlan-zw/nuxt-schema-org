@@ -7,8 +7,8 @@ await setup({
   rootDir: resolve(import.meta.dirname, '../../fixtures/i18n-multi-domains'),
   build: true,
   server: true,
-  // @ts-expect-error untyped
   nuxtConfig: {
+    // @ts-expect-error untyped
     i18n: { strategy: 'prefix_and_default' },
   },
 })
