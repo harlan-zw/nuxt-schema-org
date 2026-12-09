@@ -64,7 +64,8 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "lint": "eslint . --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "client:build": "node -e \"require('fs').cpSync('devtools','dist/devtools',{recursive:true})\"",
     "build": "nuxt-module-build prepare && nuxt prepare test/fixtures/i18n && tsdown && pnpm run client:build && pnpm run vendor:build",
     "vendor:build": "node scripts/vendor-schema-org.mjs",
