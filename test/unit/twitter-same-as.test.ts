@@ -9,6 +9,8 @@ describe('withTwitterSameAs', () => {
     ['acme', 'https://twitter.com/acme'],
     ['https://x.com/acme', 'https://x.com/acme'],
     ['https://twitter.com/acme', 'https://twitter.com/acme'],
+    ['x.com/acme', 'https://x.com/acme'],
+    ['www.twitter.com/acme', 'https://www.twitter.com/acme'],
   ])('adds %s as %s', (twitter, profile) => {
     expect(withTwitterSameAs([github], twitter)).toEqual([github, profile])
   })
