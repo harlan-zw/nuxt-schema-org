@@ -23,10 +23,34 @@ const currentTab = computed(() => {
 })
 
 const navItems = [
-  { value: 'validate', to: '/schema-org', icon: 'carbon:connect-source', label: 'Nodes', devOnly: false },
-  { value: 'raw', to: '/schema-org/raw', icon: 'carbon:code', label: 'Raw', devOnly: true },
-  { value: 'debug', to: '/schema-org/debug', icon: 'carbon:debug', label: 'Debug', devOnly: true },
-  { value: 'docs', to: '/schema-org/docs', icon: 'carbon:book', label: 'Docs', devOnly: false },
+  {
+    value: 'validate',
+    to: '/schema-org',
+    icon: 'carbon:connect-source',
+    label: 'Nodes',
+    devOnly: false,
+  },
+  {
+    value: 'raw',
+    to: '/schema-org/raw',
+    icon: 'carbon:code',
+    label: 'Raw',
+    devOnly: true,
+  },
+  {
+    value: 'debug',
+    to: '/schema-org/debug',
+    icon: 'carbon:debug',
+    label: 'Debug',
+    devOnly: true,
+  },
+  {
+    value: 'docs',
+    to: '/schema-org/docs',
+    icon: 'carbon:book',
+    label: 'Docs',
+    devOnly: false,
+  },
 ]
 
 const runtimeVersion = computed(() => {

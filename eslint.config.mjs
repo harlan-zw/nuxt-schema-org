@@ -7,7 +7,9 @@ export default antfu(
   },
   ...harlanzw({
     // docs carry their own prose tooling, and every markdown file here is docs
-    base: { ignores: ['**/*.md', 'docs/**'] },
+    base: {
+      ignores: ['**/*.md', 'docs/**'],
+    },
     link: true,
     nuxt: true,
     vue: true,

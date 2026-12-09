@@ -4,7 +4,9 @@ import { useRuntimeConfig } from 'nuxt/app'
 
 export function useSchemaOrgConfig() {
   const runtimeConfig = useRuntimeConfig()
-  return defu(import.meta.client ? runtimeConfig.public['nuxt-schema-org'] : runtimeConfig['nuxt-schema-org'], {
+  return defu(import.meta.client
+    ? runtimeConfig.public['nuxt-schema-org']
+    : runtimeConfig['nuxt-schema-org'], {
     scriptAttributes: {},
   }) as ModuleRuntimeConfig
 }

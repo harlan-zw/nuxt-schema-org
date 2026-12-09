@@ -52,7 +52,9 @@ export function defineSchemaOrgSlotComponent(name: string) {
       return () => {
         if (!slots.default)
           return null
-        return h(props.as || 'div', {}, [slots.default(unref(nodePartial))])
+        return h(props.as || 'div', {}, [
+          slots.default(unref(nodePartial)),
+        ])
       }
     },
   })

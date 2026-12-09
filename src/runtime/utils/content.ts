@@ -1,5 +1,9 @@
 export function buildSchemaOrgContentScript(schemaOrgInput: unknown, defineWebPage: (input?: any) => any, scriptAttributes?: Record<string, unknown> | false) {
-  const nodes = Array.isArray(schemaOrgInput) ? schemaOrgInput : [defineWebPage(schemaOrgInput)]
+  const nodes = Array.isArray(schemaOrgInput)
+    ? schemaOrgInput
+    : [
+        defineWebPage(schemaOrgInput),
+      ]
 
   // we need to recursively go through all nodes and swap `type` for `@type`
   const replaceType = (node: any) => {

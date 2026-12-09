@@ -40,22 +40,52 @@ export const googleRichResultsRequirements: Record<string, {
 }> = {
   Article: {
     required: [],
-    recommended: ['author', 'author.name', 'dateModified', 'datePublished', 'headline', 'image'],
+    recommended: [
+      'author',
+      'author.name',
+      'dateModified',
+      'datePublished',
+      'headline',
+      'image',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/article',
   },
   NewsArticle: {
     required: [],
-    recommended: ['author', 'author.name', 'dateModified', 'datePublished', 'headline', 'image'],
+    recommended: [
+      'author',
+      'author.name',
+      'dateModified',
+      'datePublished',
+      'headline',
+      'image',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/article',
   },
   BlogPosting: {
     required: [],
-    recommended: ['author', 'author.name', 'dateModified', 'datePublished', 'headline', 'image'],
+    recommended: [
+      'author',
+      'author.name',
+      'dateModified',
+      'datePublished',
+      'headline',
+      'image',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/article',
   },
   Product: {
     required: ['name'],
-    recommended: ['description', 'offers', 'offers.price', 'offers.priceCurrency', 'offers.availability', 'aggregateRating', 'review', 'image'],
+    recommended: [
+      'description',
+      'offers',
+      'offers.price',
+      'offers.priceCurrency',
+      'offers.availability',
+      'aggregateRating',
+      'review',
+      'image',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/product',
   },
   FAQPage: {
@@ -65,22 +95,63 @@ export const googleRichResultsRequirements: Record<string, {
   },
   Recipe: {
     required: ['name', 'image'],
-    recommended: ['aggregateRating', 'author', 'cookTime', 'datePublished', 'description', 'keywords', 'nutrition', 'prepTime', 'recipeCategory', 'recipeCuisine', 'recipeIngredient', 'recipeInstructions', 'recipeYield', 'totalTime', 'video'],
+    recommended: [
+      'aggregateRating',
+      'author',
+      'cookTime',
+      'datePublished',
+      'description',
+      'keywords',
+      'nutrition',
+      'prepTime',
+      'recipeCategory',
+      'recipeCuisine',
+      'recipeIngredient',
+      'recipeInstructions',
+      'recipeYield',
+      'totalTime',
+      'video',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/recipe',
   },
   Event: {
     required: ['name', 'location', 'startDate'],
-    recommended: ['description', 'endDate', 'eventStatus', 'image', 'offers', 'performer', 'organizer'],
+    recommended: [
+      'description',
+      'endDate',
+      'eventStatus',
+      'image',
+      'offers',
+      'performer',
+      'organizer',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/event',
   },
   LocalBusiness: {
     required: ['name', 'address'],
-    recommended: ['aggregateRating', 'department', 'geo', 'openingHoursSpecification', 'priceRange', 'telephone', 'url'],
+    recommended: [
+      'aggregateRating',
+      'department',
+      'geo',
+      'openingHoursSpecification',
+      'priceRange',
+      'telephone',
+      'url',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/local-business',
   },
   Restaurant: {
     required: ['name', 'address'],
-    recommended: ['aggregateRating', 'servesCuisine', 'hasMenu', 'geo', 'openingHoursSpecification', 'priceRange', 'telephone', 'url'],
+    recommended: [
+      'aggregateRating',
+      'servesCuisine',
+      'hasMenu',
+      'geo',
+      'openingHoursSpecification',
+      'priceRange',
+      'telephone',
+      'url',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/local-business',
   },
   Review: {
@@ -90,7 +161,12 @@ export const googleRichResultsRequirements: Record<string, {
   },
   AggregateRating: {
     required: ['itemReviewed', 'ratingValue'],
-    recommended: ['bestRating', 'worstRating', 'ratingCount', 'reviewCount'],
+    recommended: [
+      'bestRating',
+      'worstRating',
+      'ratingCount',
+      'reviewCount',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/review-snippet',
   },
   BreadcrumbList: {
@@ -100,27 +176,66 @@ export const googleRichResultsRequirements: Record<string, {
   },
   Organization: {
     required: [],
-    recommended: ['name', 'logo', 'url', 'email', 'telephone', 'contactPoint', 'sameAs', 'address', 'description'],
+    recommended: [
+      'name',
+      'logo',
+      'url',
+      'email',
+      'telephone',
+      'contactPoint',
+      'sameAs',
+      'address',
+      'description',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/organization',
   },
   Person: {
     required: [],
-    recommended: ['name', 'url', 'image', 'sameAs', 'jobTitle', 'worksFor'],
+    recommended: [
+      'name',
+      'url',
+      'image',
+      'sameAs',
+      'jobTitle',
+      'worksFor',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/person',
   },
   SoftwareApplication: {
     required: ['name', 'offers'],
-    recommended: ['applicationCategory', 'operatingSystem', 'aggregateRating', 'review'],
+    recommended: [
+      'applicationCategory',
+      'operatingSystem',
+      'aggregateRating',
+      'review',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/software-app',
   },
   VideoObject: {
     required: ['name', 'thumbnailUrl', 'uploadDate'],
-    recommended: ['contentUrl', 'description', 'duration', 'embedUrl'],
+    recommended: [
+      'contentUrl',
+      'description',
+      'duration',
+      'embedUrl',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/video',
   },
   JobPosting: {
-    required: ['datePosted', 'description', 'hiringOrganization', 'jobLocation', 'title'],
-    recommended: ['applicantLocationRequirements', 'baseSalary', 'employmentType', 'jobLocationType', 'validThrough'],
+    required: [
+      'datePosted',
+      'description',
+      'hiringOrganization',
+      'jobLocation',
+      'title',
+    ],
+    recommended: [
+      'applicantLocationRequirements',
+      'baseSalary',
+      'employmentType',
+      'jobLocationType',
+      'validThrough',
+    ],
     documentationUrl: 'https://developers.google.com/search/docs/appearance/structured-data/job-posting',
   },
   Course: {
@@ -167,7 +282,9 @@ function resolveNodeReferences(node: any, nodeMap: Map<string, any>): any {
       && value['@id']
       && nodeMap.has(value['@id'])
     ) {
-      resolved[key] = { ...nodeMap.get(value['@id']) }
+      resolved[key] = {
+        ...nodeMap.get(value['@id']),
+      }
     }
     else if (Array.isArray(value)) {
       resolved[key] = value.map((item: any) => {
@@ -178,7 +295,9 @@ function resolveNodeReferences(node: any, nodeMap: Map<string, any>): any {
           && item['@id']
           && nodeMap.has(item['@id'])
         ) {
-          return { ...nodeMap.get(item['@id']) }
+          return {
+            ...nodeMap.get(item['@id']),
+          }
         }
         return item
       })
@@ -247,7 +366,9 @@ export function extractSchemaNodes(data: any): any[] {
 export function getNodeType(node: any): string {
   if (!node || !node['@type'])
     return 'Unknown'
-  return Array.isArray(node['@type']) ? node['@type'][0] : node['@type']
+  return Array.isArray(node['@type'])
+    ? node['@type'][0]
+    : node['@type']
 }
 
 export function isRichResultType(type: string): boolean {
@@ -265,7 +386,9 @@ export function getNodeDescription(node: any): string {
     return node.title
   if (node.description) {
     return typeof node.description === 'string'
-      ? node.description.substring(0, 100) + (node.description.length > 100 ? '...' : '')
+      ? node.description.substring(0, 100) + (node.description.length > 100
+        ? '...'
+        : '')
       : ''
   }
   if (node['@id'])
@@ -338,8 +461,11 @@ export function analyzeNodeProperties(node: any): {
 export function formatPropertyValue(value: any): string {
   if (value === null || value === undefined)
     return 'null'
-  if (typeof value === 'string')
-    return value.length > 50 ? `${value.substring(0, 50)}...` : value
+  if (typeof value === 'string') {
+    return value.length > 50
+      ? `${value.substring(0, 50)}...`
+      : value
+  }
   if (typeof value === 'number')
     return value.toString()
   if (typeof value === 'boolean')
@@ -433,12 +559,16 @@ export function nodeToSchemaOrgLink(type: string) {
   return {
     type: simpleType,
     schemaOrg: `https://schema.org/${simpleType}`,
-    googlePage: googlePage ? `https://developers.google.com/search/docs/appearance/structured-data/${googlePage}` : null,
+    googlePage: googlePage
+      ? `https://developers.google.com/search/docs/appearance/structured-data/${googlePage}`
+      : null,
   }
 }
 
 export function asArray<T>(value: T | T[]): T[] {
-  return Array.isArray(value) ? value : [value]
+  return Array.isArray(value)
+    ? value
+    : [value]
 }
 
 export function validateGraph(data: any): { nodes: any[], summary: ValidationSummary } {
