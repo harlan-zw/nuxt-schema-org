@@ -60,7 +60,6 @@ overrides:
   '@intlify/core-base@<11.4.14': ^11.4.22
   '@intlify/core@<11.4.14': ^11.4.22
   '@intlify/shared@<11.4.14': ^11.4.22
-  '@nuxtjs/robots': https://pkg.pr.new/nuxt-modules/robots/@nuxtjs/robots@31e54738c7afba269ab6ba53fa0113d4e31e1f01
   '@unhead/vue': ^3.5.0
   cssnano: 9.2.2
   cssnano-preset-default: 9.2.2
@@ -72,8 +71,6 @@ overrides:
   nitropack: 2.13.6
   # Nitro's tracer needs Glob 14 for Minimatch 11.
   nitropack@2.13.6>@vercel/nft: ^1.11.2
-  nuxt-seo-utils: https://pkg.pr.new/harlan-zw/nuxt-seo-utils/nuxt-seo-utils@233d92189154617eb6b04238ecc9af3cf44c8144
-
   nuxtseo-shared: ^6.0.4
   postcss-colormin: 9.0.6
   postcss-convert-values: 9.0.7
@@ -141,7 +138,7 @@ catalog:
   '@nuxt/test-utils': ^4.3.4
   '@nuxt/ui': ^4.12.0
   '@nuxtjs/i18n': ^10.6.0
-  '@nuxtjs/robots': ^6.2.4
+  '@nuxtjs/robots': ^7.1.0
   '@unhead/schema-org': ^3.5.0
   '@vue/test-utils': ^2.5.1
   better-sqlite3: ^13.0.3
@@ -152,7 +149,7 @@ catalog:
   eslint-plugin-harlanzw: ^0.23.0
   happy-dom: ^21.0.4
   nuxt: 4.6.4
-  nuxt-seo-utils: ^8.6.1
+  nuxt-seo-utils: ^9.1.2
   nuxt-site-config: ^5.0.4
   nuxtseo-layer-devtools: ^6.0.2
   nuxtseo-shared: ^6.0.4
