@@ -26,11 +26,11 @@ New to Schema.org or SEO? Check out the [Schema.org](https://nuxtseo.com/learn/m
 - 🧙 30+ Nodes with automated relations, date, URL resolving and more for best practice Schema.org
 - 💡 Simple global meta provides for minimal boilerplate
 - 🌳 Minimal code, optimised for tree-shaking and SSR
-- Nuxt Dev Tools integration
+- Nuxt DevTools integration
 
 ## Installation
 
-Install `nuxt-schema-org` dependency to your project:
+Install the `nuxt-schema-org` module in your project:
 
 ```bash
 npx nuxt module add schema-org
