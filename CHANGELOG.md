@@ -1,3 +1,11 @@
+## 7.2.0
+
+[Compare changes](https://github.com/harlan-zw/nuxt-schema-org/compare/v7.1.3...v7.2.0)
+
+- Set the new `tagPosition` option to move the JSON-LD script. The default is `'bodyClose'`. Set `'head'` to render it in `<head>`. Thanks [@trongcong](https://github.com/trongcong). [#228](https://github.com/harlan-zw/nuxt-schema-org/pull/228)
+- A `site.twitter` URL stays as written in identity `sameAs`. A handle still becomes a twitter.com URL. Duplicate profiles are skipped. [#233](https://github.com/harlan-zw/nuxt-schema-org/pull/233)
+- Docs for JSON-LD placement, SSR and identity examples match the module. [#234](https://github.com/harlan-zw/nuxt-schema-org/pull/234), [#239](https://github.com/harlan-zw/nuxt-schema-org/pull/239)
+
 ## 7.1.3
 
 [Compare changes](https://github.com/harlan-zw/nuxt-schema-org/compare/v7.1.2...v7.1.3)
