@@ -26,6 +26,10 @@ describe('pages', () => {
     const html = await $fetch<string>('/')
     const script = html.indexOf('<script type="application/ld+json"')
     expect(script).toBeGreaterThan(html.indexOf('</head>'))
+    // after the app root, so it is at the body close and not the body open
+    const appRoot = html.indexOf('<div id="__nuxt">')
+    expect(appRoot).toBeGreaterThan(-1)
+    expect(script).toBeGreaterThan(appRoot)
     expect(script).toBeLessThan(html.indexOf('</body>'))
   })
 
