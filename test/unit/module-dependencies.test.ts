@@ -68,9 +68,13 @@ it.each([false, true])('runs Site Config setup once across physical copies, expl
         dev: false,
         devtools: false,
         site: { url: 'https://nuxtseo.com', name: 'Nuxt SEO' },
-        hooks: { 'site-config:resolve': () => { resolutions++ } },
+        hooks: {
+          'site-config:resolve': () => { resolutions++ },
+        },
         modules: [
-          explicit ? first : await siteConfigConsumer(first, 'first-consumer'),
+          explicit
+            ? first
+            : await siteConfigConsumer(first, 'first-consumer'),
           await siteConfigConsumer(second, 'second-consumer'),
         ],
       },
@@ -102,7 +106,9 @@ it('accepts newer Site Config majors through the compatibility range', async () 
     })
     expect(nuxt.options.runtimeConfig['nuxt-site-config']).toMatchObject({
       version: '6.0.0',
-      stack: expect.arrayContaining([expect.objectContaining({ url: 'https://nuxtseo.com', name: 'Nuxt SEO' })]),
+      stack: expect.arrayContaining([
+        expect.objectContaining({ url: 'https://nuxtseo.com', name: 'Nuxt SEO' }),
+      ]),
     })
   }
   finally {

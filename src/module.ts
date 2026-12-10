@@ -141,8 +141,12 @@ export default defineNuxtModule<ModuleOptions>({
       logger.warn('You are using Schema.org with SSR disabled. This is not recommended, Google may not detect your Schema.org, and it adds extra page weight')
 
     const vendor = schemaOrgVendor(resolve)
-    const { defineWebPage } = await import(vendor.vendored ? pathToFileURL(vendor.main).href : vendor.main) as typeof import('@unhead/schema-org')
-    const { schemaOrgAutoImports, schemaOrgComponents } = await import(vendor.vendored ? pathToFileURL(vendor.vue).href : vendor.vue) as typeof import('@unhead/schema-org/vue')
+    const { defineWebPage } = await import(vendor.vendored
+      ? pathToFileURL(vendor.main).href
+      : vendor.main) as typeof import('@unhead/schema-org')
+    const { schemaOrgAutoImports, schemaOrgComponents } = await import(vendor.vendored
+      ? pathToFileURL(vendor.vue).href
+      : vendor.vue) as typeof import('@unhead/schema-org/vue')
     if (vendor.vendored) {
       // Redirect every `@unhead/schema-org` import (bundler + nitro + tsconfig
       // paths) onto the vendored copy. The `/vue` entry must precede the bare
@@ -171,7 +175,9 @@ export default defineNuxtModule<ModuleOptions>({
           const nitro3Config = nitroConfig as Omit<typeof nitroConfig, 'noExternals'> & { noExternals?: boolean | (string | RegExp)[] }
           if (nitro3Config.noExternals !== true) {
             nitro3Config.noExternals = [
-              ...(Array.isArray(nitro3Config.noExternals) ? nitro3Config.noExternals : []),
+              ...(Array.isArray(nitro3Config.noExternals)
+                ? nitro3Config.noExternals
+                : []),
               inlinePath,
             ]
           }
@@ -220,7 +226,11 @@ export default defineNuxtModule<ModuleOptions>({
       })
     }
 
-    setupRuntimeAliases({ namespace: '#schema-org', app: resolve('./runtime/app'), server: resolve('./runtime/server') }, nuxt)
+    setupRuntimeAliases({
+      namespace: '#schema-org',
+      app: resolve('./runtime/app'),
+      server: resolve('./runtime/server'),
+    }, nuxt)
     nuxt.options.alias['#schema-org/types'] = resolve('./runtime/types')
 
     const contentProvider = await resolveContentProvider(nuxt)
@@ -234,7 +244,9 @@ export default defineNuxtModule<ModuleOptions>({
         const content = ctx.content
         const script = buildSchemaOrgContentScript(content.schemaOrg, defineWebPage, config.scriptAttributes) as Script & { nodes: any }
 
-        content.head = defu({ script: [script] } as UseHeadInput<any>, content.head)
+        content.head = defu({
+          script: [script],
+        } as UseHeadInput<any>, content.head)
         ctx.content = content
       })
     }
@@ -303,7 +315,9 @@ declare module '#app' {
     if (config.debug || nuxt.options.dev) {
       addServerHandler({
         route: '/__schema-org__/debug.json',
-        handler: { nuxt: resolve('./runtime/server/routes/__schema-org__/debug') },
+        handler: {
+          nuxt: resolve('./runtime/server/routes/__schema-org__/debug'),
+        },
       })
     }
 

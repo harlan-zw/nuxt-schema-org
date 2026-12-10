@@ -8,7 +8,10 @@ const { defineSchema: defineSchemaOrgSchema, schema } = createContentSchemaFacto
   docsUrl: 'https://nuxtseo.com/schema-org/guides/content',
   buildSchema: (_z) => {
     const node = _z.record(_z.string(), _z.any())
-    return _z.union([node, _z.array(node).optional()]).optional()
+    return _z.union([
+      node,
+      _z.array(node).optional(),
+    ]).optional()
   },
 }, z)
 
@@ -28,8 +31,10 @@ const headSchema = z.object({
 export function asSchemaOrgCollection<T>(collection: Collection<T>): Collection<T> {
   console.warn('[schema-org] `asSchemaOrgCollection()` is deprecated. Use `defineSchemaOrgSchema()` in your collection schema instead. See https://nuxtseo.com/schema-org/guides/content')
   if (collection.type === 'page') {
-    // @ts-expect-error untyped
-    collection.schema = collection.schema ? schema.extend(collection.schema.shape) : schema
+    collection.schema = collection.schema
+      // @ts-expect-error untyped
+      ? schema.extend(collection.schema.shape)
+      : schema
     // check if the schema has a 'head' entry, if not we'll add it
     // @ts-expect-error untyped
     if (!('head' in collection.schema!.shape)) {

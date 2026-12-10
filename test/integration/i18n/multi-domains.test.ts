@@ -10,7 +10,9 @@ await setup({
 })
 
 async function website(path: string, host: string) {
-  const html = await $fetch<string>(path, { headers: { 'x-forwarded-host': host, 'x-forwarded-proto': 'https' } })
+  const html = await $fetch<string>(path, {
+    headers: { 'x-forwarded-host': host, 'x-forwarded-proto': 'https' },
+  })
   const graph = JSON.parse(load(html)('script[type="application/ld+json"]').text())['@graph']
   return graph.find((node: { '@type': string }) => node['@type'] === 'WebSite')
 }

@@ -16,10 +16,14 @@ export function describeUntypedSchemaOrgNodes(rendered: unknown): string[] {
     if (!node || typeof node !== 'object')
       continue
     const type = node['@type']
-    const hasType = typeof type === 'string' ? type.length > 0 : Array.isArray(type) && type.length > 0
+    const hasType = typeof type === 'string'
+      ? type.length > 0
+      : Array.isArray(type) && type.length > 0
     if (hasType)
       continue
-    const id = typeof node['@id'] === 'string' ? node['@id'] : '(no @id)'
+    const id = typeof node['@id'] === 'string'
+      ? node['@id']
+      : '(no @id)'
     messages.push('@graph' in node
       ? `Node "${id}" holds a complete JSON-LD document ("@graph"). Pass the items of its "@graph" array to useSchemaOrg() instead.`
       : `Node "${id}" has no "@type", so search engines ignore it. Add "@type", or build it with a define function such as defineLocalBusiness().`)
