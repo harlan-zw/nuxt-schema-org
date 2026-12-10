@@ -11,6 +11,7 @@ import {
 import { createSitePathResolver } from '#site-config/app/composables/utils'
 import { useSchemaOrg } from '../composables/useSchemaOrg'
 import { useSchemaOrgConfig } from './config'
+import { withTwitterSameAs } from './twitter'
 
 // The vendored Unhead 3 plugin accepts configuration, metadata, and options.
 type SchemaOrgPlugin = (
@@ -191,16 +192,8 @@ export function maybeAddIdentitySchemaOrg() {
     else {
       identityType = identity
     }
-    if (siteConfig.twitter) {
-      // without the @
-      const id = siteConfig.twitter.startsWith('@')
-        ? siteConfig.twitter.slice(1)
-        : siteConfig.twitter
-      const existing = [identityPayload.sameAs].flat().filter(Boolean)
-      identityPayload.sameAs = [
-        ...new Set([...existing, `https://twitter.com/${id}`]),
-      ]
-    }
+    if (siteConfig.twitter)
+      identityPayload.sameAs = withTwitterSameAs(identityPayload.sameAs, siteConfig.twitter)
     const identityKey = identityType?.toLowerCase()
     const defineIdentity = (identityKey && Object.hasOwn(identityDefines, identityKey) && identityDefines[identityKey]) || schemaOrgVue.defineOrganization
     useSchemaOrg([

@@ -6,6 +6,7 @@ import { $fetchSchemaOrg } from './utils'
 const github = 'https://github.com/harlan-zw'
 const linkedin = 'https://www.linkedin.com/company/example/'
 const twitter = 'https://twitter.com/example'
+const x = 'https://x.com/example'
 
 describe.each([
   {
@@ -37,6 +38,24 @@ describe.each([
     sameAs: [],
     handle: '@example',
     expected: [twitter],
+  },
+  {
+    name: 'x.com URL',
+    sameAs: [github],
+    handle: x,
+    expected: [github, x],
+  },
+  {
+    name: 'twitter.com URL',
+    sameAs: [github],
+    handle: twitter,
+    expected: [github, twitter],
+  },
+  {
+    name: 'x.com profile with a handle',
+    sameAs: [github, x],
+    handle: '@example',
+    expected: [github, x],
   },
 ])('$name with site.twitter', async ({ sameAs, handle, expected }) => {
   await setup({
