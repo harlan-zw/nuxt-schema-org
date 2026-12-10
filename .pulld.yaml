@@ -4,6 +4,21 @@
 version: 1
 preset: strict
 prConformance: true
+classifierMode: observe
+
+systemProfile:
+  productType: library
+  description: Nuxt module (nuxt-schema-org) generating Schema.org JSON-LD graphs through Unhead, providing useSchemaOrg(), typed schema nodes, automatic WebPage, WebSite, and Identity defaults, i18n localization, Nuxt Content Zod and Valibot helpers, and a Nuxt DevTools validator.
+  highCostFailureModes:
+    - Emitting invalid JSON-LD syntax, broken graph @id references, or unescaped script content that breaks Google rich results or page HTML
+    - Breaking @unhead/schema-org compatibility, ESM package exports (./schema, ./content, ./content/valibot), or TypeScript node typing
+    - Dropping user-configured identity, i18n workTranslation rules, or Nuxt Content frontmatter schema nodes
+    - Adding SSR bundle bloat, Node-only runtime imports, or Nuxt 4.6+ and Nuxt 5 compatibility regressions in src/runtime/**
+  invariants:
+    - Generated JSON-LD scripts serialize valid Schema.org graphs with consistent @id links and safe script escaping
+    - Default WebPage, WebSite, and Identity nodes compose cleanly with user useSchemaOrg() calls without overwriting explicit fields
+    - Runtime composables and plugins stay tree-shakeable, edge-compatible, and free of unintended Node-only dependencies
+    - Package subpaths (., ./schema, ./content, ./content/valibot) preserve valid ESM exports and TypeScript definitions
 
 review:
   roles:
