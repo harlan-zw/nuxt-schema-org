@@ -65,6 +65,15 @@ export interface ModuleOptions {
    */
   scriptAttributes?: SchemaOrgScriptAttributes | false
   /**
+   * Where to render the `<script>` tag containing the Schema.org graph.
+   *
+   * Rendering at the end of the body keeps large graphs from delaying the head. Search engines read
+   * JSON-LD in either position.
+   *
+   * @default 'bodyClose'
+   */
+  tagPosition: 'head' | 'bodyClose'
+  /**
    * Enables debug logs.
    *
    * @default false
@@ -116,6 +125,7 @@ export default defineNuxtModule<ModuleOptions>({
       scriptAttributes: {
         'data-nuxt-schema-org': true,
       },
+      tagPosition: 'bodyClose',
     }
   },
   async setup(config, nuxt) {
@@ -184,6 +194,7 @@ export default defineNuxtModule<ModuleOptions>({
       reactive: config.reactive,
       minify: config.minify,
       scriptAttributes: config.scriptAttributes,
+      tagPosition: config.tagPosition,
       identity: resolveSerializableIdentityConfig(config.identity),
       excludeWorkTranslationLocales: config.excludeWorkTranslationLocales,
       version: version!,
