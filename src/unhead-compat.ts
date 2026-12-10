@@ -35,7 +35,9 @@ export function resolveSerializableIdentityConfig<T>(identity: T): T {
 
   const identityNode = identity as Record<string, any>
   const cloned = cloneSerializableIdentityValue(identityNode) as Record<string, any>
-  const resolverDefaults = isPlainObject(identityNode._resolver?.defaults) ? identityNode._resolver.defaults : {}
+  const resolverDefaults = isPlainObject(identityNode._resolver?.defaults)
+    ? identityNode._resolver.defaults
+    : {}
   const resolvedType = Array.isArray(resolverDefaults['@type'])
     ? resolverDefaults['@type'].at(-1)
     : resolverDefaults['@type']
@@ -54,8 +56,14 @@ export type SchemaOrgVendor
 /** Published builds vendor Unhead 3; stub builds resolve the development package. */
 export function schemaOrgVendor(resolve: (...path: string[]) => string): SchemaOrgVendor {
   const dir = resolve('./vendor/schema-org-v3')
-  if (existsSync(dir))
-    return { vendored: true, dir, main: `${dir}/index.mjs`, vue: `${dir}/vue.mjs` }
+  if (existsSync(dir)) {
+    return {
+      vendored: true,
+      dir,
+      main: `${dir}/index.mjs`,
+      vue: `${dir}/vue.mjs`,
+    }
+  }
   const pkg = '@unhead/schema-org'
   return { vendored: false, main: pkg, vue: `${pkg}/vue` }
 }

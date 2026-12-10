@@ -12,7 +12,9 @@ await setup({
     i18n: {
       strategy: 'prefix_except_default',
       customRoutes: 'config',
-      pages: { index: { en: '/en/welcome', ja: '/ja/welcome', zh: '/welcome' } },
+      pages: {
+        index: { en: '/en/welcome', ja: '/ja/welcome', zh: '/welcome' },
+      },
     },
   },
 })
