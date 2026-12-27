@@ -48,17 +48,24 @@ function extractLanguage(value: unknown): string {
 }
 
 function resolveGraphLanguage(nodes: unknown[]): string {
+  let websiteLang = ''
   for (const node of nodes) {
     if (!node || typeof node !== 'object')
       continue
     const record = node as Record<string, unknown>
-    if (hasTypeValue(record['@type'], 'WebPage') || hasTypeValue(record['@type'], 'WebSite')) {
-      const lang = extractLanguage(record.inLanguage)
-      if (lang)
-        return lang
-    }
+    const lang = extractLanguage(record.inLanguage)
+    if (!lang)
+      continue
+    if (hasTypeValue(record['@type'], 'WebPage'))
+      return lang
+    if (!websiteLang && hasTypeValue(record['@type'], 'WebSite'))
+      websiteLang = lang
   }
-  return ''
+  return websiteLang
+}
+
+function formatLogString(value: string): string {
+  return JSON.stringify(value)
 }
 
 function normalizeRoute(route: string | undefined): string {
@@ -174,7 +181,7 @@ export function createEntityIdReuseTracker(maxEntries = DEFAULT_MAX_TRACKED_ENTI
             warnedIds.delete(oldestWarned)
         }
         warnedIds.add(id)
-        messages.push(`Routes "${previous.route}" ("${previous.name}") and "${normalizedRoute}" ("${name}") reuse "@id" "${id}". Reusing one "@id" across routes merges distinct entities. Pass a unique "@id" such as "#/schema/person/<slug>" or a page-scoped "@id".`)
+        messages.push(`Routes ${formatLogString(previous.route)} (${formatLogString(previous.name)}) and ${formatLogString(normalizedRoute)} (${formatLogString(name)}) reuse "@id" ${formatLogString(id)}. Reusing one "@id" across routes merges distinct entities. Pass a unique "@id" such as "#/schema/person/<slug>" or a page-scoped "@id".`)
       }
 
       return messages

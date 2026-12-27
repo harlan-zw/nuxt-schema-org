@@ -318,6 +318,69 @@ describe('createEntityIdReuseTracker', () => {
     expect(tracker.check(enOther, '/en/team/bob')).toHaveLength(1)
   })
 
+  it('prefers WebPage inLanguage over an earlier WebSite inLanguage', () => {
+    const tracker = createEntityIdReuseTracker()
+    const enPage = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@id': 'https://example.com/#website',
+          '@type': 'WebSite',
+          'name': 'Acme',
+          'inLanguage': 'en-US',
+        },
+        {
+          '@id': 'https://example.com/en#webpage',
+          '@type': 'WebPage',
+          'inLanguage': 'en-US',
+        },
+        { '@id': 'https://example.com/#identity', '@type': 'Organization', 'name': 'Acme' },
+      ],
+    }
+    const frPage = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@id': 'https://example.com/#website',
+          '@type': 'WebSite',
+          'name': 'Acme',
+          'inLanguage': 'en-US',
+        },
+        {
+          '@id': 'https://example.com/fr#webpage',
+          '@type': 'WebPage',
+          'inLanguage': 'fr-FR',
+        },
+        { '@id': 'https://example.com/#identity', '@type': 'Organization', 'name': 'Acme France' },
+      ],
+    }
+
+    expect(tracker.check(enPage, '/en')).toEqual([])
+    expect(tracker.check(frPage, '/fr')).toEqual([])
+  })
+
+  it('escapes newlines in interpolated entity names to keep warnings single-line', () => {
+    const tracker = createEntityIdReuseTracker()
+    const first = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@id': 'https://example.com/#identity', '@type': 'Person', 'name': 'Alice' },
+      ],
+    }
+    const second = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@id': 'https://example.com/#identity', '@type': 'Person', 'name': 'Bob\nInjected' },
+      ],
+    }
+
+    expect(tracker.check(first, '/a')).toEqual([])
+    const warnings = tracker.check(second, '/b')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).not.toContain('\n')
+    expect(warnings[0]).toContain('Bob\\nInjected')
+  })
+
   it('evicts oldest entries once maxEntries is reached while continuing to track new @ids', () => {
     const tracker = createEntityIdReuseTracker(2)
     const mkGraph = (id: string, name: string) => ({
