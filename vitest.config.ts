@@ -7,9 +7,10 @@ export default defineConfig({
     projects: [
       // utils folders as *.test.ts in either test/unit or in src/**/*.test.ts
       defineProject({
-        // unit tests run runtime code as the client, so client-only branches are covered
+        // unit tests run runtime code as the client in dev, so client and dev branches are covered
         define: {
           'import.meta.client': 'true',
+          'import.meta.dev': 'true',
         },
         test: {
           name: 'unit',
