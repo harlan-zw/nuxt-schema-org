@@ -29,10 +29,8 @@ function hasTypeValue(type: unknown, expected: string): boolean {
   return Array.isArray(type) && type.includes(expected)
 }
 
-function hasMainEntity(value: unknown): boolean {
-  if (Array.isArray(value))
-    return value.some(item => Boolean(item) && typeof item === 'object' && Object.keys(item).length > 0)
-  return Boolean(value) && typeof value === 'object' && Object.keys(value).length > 0
+function isTrackableEntityId(id: string): boolean {
+  return id.endsWith('#identity') || id.includes('#/schema/')
 }
 
 function extractLanguage(value: unknown): string {
@@ -64,6 +62,32 @@ function resolveGraphLanguage(nodes: unknown[]): string {
   return websiteLang
 }
 
+function extractOrigin(value: unknown): string {
+  if (typeof value !== 'string')
+    return ''
+  const trimmed = value.trim()
+  if (!trimmed || !URL.canParse(trimmed))
+    return ''
+  return new URL(trimmed).origin.toLowerCase()
+}
+
+function resolveGraphOrigin(nodes: unknown[]): string {
+  let websiteOrigin = ''
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object')
+      continue
+    const record = node as Record<string, unknown>
+    const origin = extractOrigin(record.url) || extractOrigin(record['@id'])
+    if (!origin)
+      continue
+    if (hasTypeValue(record['@type'], 'WebPage'))
+      return origin
+    if (!websiteOrigin && hasTypeValue(record['@type'], 'WebSite'))
+      websiteOrigin = origin
+  }
+  return websiteOrigin
+}
+
 function formatLogString(value: string): string {
   return JSON.stringify(value)
 }
@@ -78,11 +102,11 @@ function normalizeRoute(route: string | undefined): string {
 }
 
 /**
- * Describes invalid root nodes in a rendered schema.org graph.
+ * Describes each root node of a rendered schema.org graph that has no `@type`.
  *
- * Checks for:
- * - nodes without `@type` (ignored by search engines)
- * - `FAQPage` nodes without a non-empty `mainEntity`
+ * Only a raw object passed to `useSchemaOrg()` can reach the graph without a
+ * type: every `defineX()` resolver sets one. Search engines ignore an untyped
+ * node, so the module warns about it in development.
  */
 export function describeSchemaOrgGraphIssues(rendered: unknown): string[] {
   const nodes = (rendered as { '@graph'?: unknown } | null)?.['@graph']
@@ -93,26 +117,22 @@ export function describeSchemaOrgGraphIssues(rendered: unknown): string[] {
     if (!node || typeof node !== 'object')
       continue
     const record = node as Record<string, unknown>
+    if (hasValidType(record['@type']))
+      continue
     const id = typeof record['@id'] === 'string' && record['@id'].length > 0
       ? record['@id']
       : '(no @id)'
-    const type = record['@type']
-    if (!hasValidType(type)) {
-      messages.push('@graph' in record
-        ? `Node "${id}" holds a complete JSON-LD document ("@graph"). Pass the items of its "@graph" array to useSchemaOrg() instead.`
-        : `Node "${id}" has no "@type", so search engines ignore it. Add "@type", or build it with a define function such as defineLocalBusiness().`)
-      continue
-    }
-    if (hasTypeValue(type, 'FAQPage') && !hasMainEntity(record.mainEntity)) {
-      messages.push(`FAQPage "${id}" has no mainEntity. Add Question nodes with defineQuestion().`)
-    }
+    messages.push('@graph' in record
+      ? `Node "${id}" holds a complete JSON-LD document ("@graph"). Pass the items of its "@graph" array to useSchemaOrg() instead.`
+      : `Node "${id}" has no "@type", so search engines ignore it. Add "@type", or build it with a define function such as defineLocalBusiness().`)
   }
   return messages
 }
 
 /**
- * Tracks rendered `@id -> { name, route }` across SSR dev requests in a bounded
- * LRU map and warns once per `@id` when two different routes emit different
+ * Tracks rendered entity `@id` nodes (`#identity` and `#/schema/*`) across SSR
+ * dev requests in a bounded LRU map, keyed by origin, language, and `@id`.
+ * Warns once per `@id` on an origin when two different routes emit different
  * non-empty `name` values for the same `@id`.
  */
 export function createEntityIdReuseTracker(maxEntries = DEFAULT_MAX_TRACKED_ENTITY_IDS): EntityIdReuseTracker {
@@ -131,6 +151,7 @@ export function createEntityIdReuseTracker(maxEntries = DEFAULT_MAX_TRACKED_ENTI
         return []
 
       const graphLang = resolveGraphLanguage(nodes)
+      const graphOrigin = resolveGraphOrigin(nodes)
       const messages: string[] = []
 
       for (const node of nodes) {
@@ -143,13 +164,13 @@ export function createEntityIdReuseTracker(maxEntries = DEFAULT_MAX_TRACKED_ENTI
         const name = typeof record.name === 'string'
           ? record.name.trim()
           : ''
-        if (!id || !name)
+        if (!id || !name || !isTrackableEntityId(id))
           continue
 
         const lang = extractLanguage(record.inLanguage) || graphLang
-        const key = lang
-          ? `${id}\0${lang}`
-          : id
+        const origin = extractOrigin(id) || extractOrigin(record.url) || graphOrigin
+        const key = `${origin}\0${lang}\0${id}`
+        const warnedKey = `${origin}\0${id}`
         const previous = seen.get(key)
 
         if (!previous) {
@@ -172,7 +193,7 @@ export function createEntityIdReuseTracker(maxEntries = DEFAULT_MAX_TRACKED_ENTI
         }
         if (previous.name === name)
           continue
-        if (warnedIds.has(id))
+        if (warnedIds.has(warnedKey))
           continue
 
         if (warnedIds.size >= maxEntries) {
@@ -180,7 +201,7 @@ export function createEntityIdReuseTracker(maxEntries = DEFAULT_MAX_TRACKED_ENTI
           if (oldestWarned !== undefined)
             warnedIds.delete(oldestWarned)
         }
-        warnedIds.add(id)
+        warnedIds.add(warnedKey)
         messages.push(`Routes ${formatLogString(previous.route)} (${formatLogString(previous.name)}) and ${formatLogString(normalizedRoute)} (${formatLogString(name)}) reuse "@id" ${formatLogString(id)}. Reusing one "@id" across routes merges distinct entities. Pass a unique "@id" such as "#/schema/person/<slug>" or a page-scoped "@id".`)
       }
 

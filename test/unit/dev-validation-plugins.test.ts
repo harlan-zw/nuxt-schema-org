@@ -60,7 +60,7 @@ describe('init plugins dev validation wiring', () => {
   it.each([
     { name: 'default init plugin', plugin: initPlugin },
     { name: 'i18n init plugin', plugin: i18nInitPlugin },
-  ])('$name warns in dev for untyped nodes and empty FAQPage', async ({ plugin }) => {
+  ])('$name warns in dev for untyped nodes', async ({ plugin }) => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     await (plugin as unknown as (app: NuxtApp) => void)(createMockNuxtApp())
@@ -83,7 +83,7 @@ describe('init plugins dev validation wiring', () => {
       })
     }
 
-    expect(warnSpy).toHaveBeenCalledWith('[nuxt-schema-org] FAQPage "https://example.com/faq#webpage" has no mainEntity. Add Question nodes with defineQuestion().')
+    expect(warnSpy).toHaveBeenCalledTimes(1)
     expect(warnSpy).toHaveBeenCalledWith('[nuxt-schema-org] Node "https://example.com/faq#/schema//1" has no "@type", so search engines ignore it. Add "@type", or build it with a define function such as defineLocalBusiness().')
   })
 })

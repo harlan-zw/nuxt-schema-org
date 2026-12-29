@@ -1,4 +1,4 @@
-import { createSchemaOrgGraph, defineArticle, defineLocalBusiness, definePerson, defineQuestion, defineWebPage, defineWebSite } from '@unhead/schema-org'
+import { createSchemaOrgGraph, defineArticle, defineLocalBusiness, definePerson, defineWebPage, defineWebSite } from '@unhead/schema-org'
 import { describe, expect, it, vi } from 'vitest'
 import {
   createEntityIdReuseTracker,
@@ -64,9 +64,10 @@ describe('describeSchemaOrgGraphIssues', () => {
     ])
   })
 
-  it('accepts typed raw nodes and define functions', () => {
+  it('accepts typed raw nodes, FAQPage without mainEntity, and define functions', () => {
     const rendered = render([
       { '@type': 'MedicalService', 'name': 'Pediatric Dentistry' },
+      defineWebPage({ '@type': 'FAQPage', 'name': 'FAQ' }),
       defineLocalBusiness({
         name: 'Studio Smile',
         address: { streetAddress: 'Chemin de la Chevillarde 43', addressCountry: 'CH' },
@@ -95,87 +96,10 @@ describe('describeSchemaOrgGraphIssues', () => {
       'Node "(no @id)" has no "@type", so search engines ignore it. Add "@type", or build it with a define function such as defineLocalBusiness().',
     ])
   })
-
-  it('warns when defineWebPage FAQPage has no mainEntity', () => {
-    const faqMeta = { host: 'https://example.com', url: 'https://example.com/faq', path: '/faq' }
-    const rendered = render([
-      defineWebPage({ '@type': 'FAQPage', 'name': 'FAQ' }),
-    ], faqMeta)
-
-    expect(describeSchemaOrgGraphIssues(rendered)).toEqual([
-      'FAQPage "https://example.com/faq#webpage" has no mainEntity. Add Question nodes with defineQuestion().',
-    ])
-  })
-
-  it.each([
-    {
-      label: 'missing mainEntity with string @type',
-      node: { '@id': 'https://example.com/faq#webpage', '@type': 'FAQPage', 'name': 'FAQ' },
-    },
-    {
-      label: 'empty array mainEntity with array @type',
-      node: {
-        '@id': 'https://example.com/faq#webpage',
-        '@type': ['WebPage', 'FAQPage'],
-        'mainEntity': [],
-      },
-    },
-    {
-      label: 'null mainEntity',
-      node: { '@id': 'https://example.com/faq#webpage', '@type': 'FAQPage', 'mainEntity': null },
-    },
-    {
-      label: 'empty object mainEntity',
-      node: { '@id': 'https://example.com/faq#webpage', '@type': 'FAQPage', 'mainEntity': {} },
-    },
-  ])('warns for FAQPage with $label', ({ node }) => {
-    const rendered = {
-      '@context': 'https://schema.org',
-      '@graph': [node],
-    }
-
-    expect(describeSchemaOrgGraphIssues(rendered)).toEqual([
-      'FAQPage "https://example.com/faq#webpage" has no mainEntity. Add Question nodes with defineQuestion().',
-    ])
-  })
-
-  it('accepts FAQPage with defineQuestion() or a non-empty mainEntity object', () => {
-    const faqMeta = { host: 'https://example.com', url: 'https://example.com/faq', path: '/faq' }
-    const withDefineQuestion = render([
-      defineWebPage({ '@type': 'FAQPage', 'name': 'FAQ' }),
-      defineQuestion({ name: 'How does it work?', acceptedAnswer: 'It works.' }),
-    ], faqMeta)
-
-    const withSingleObject = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@id': 'https://example.com/faq#webpage',
-          '@type': 'FAQPage',
-          'mainEntity': {
-            '@type': 'Question',
-            'name': 'Q?',
-            'acceptedAnswer': { '@type': 'Answer', 'text': 'A.' },
-          },
-        },
-      ],
-    }
-
-    expect(describeSchemaOrgGraphIssues(withDefineQuestion)).toEqual([])
-    expect(describeSchemaOrgGraphIssues(withSingleObject)).toEqual([])
-  })
-
-  it('does not warn for regular WebPage nodes without mainEntity', () => {
-    const rendered = render([
-      defineWebPage({ name: 'About' }),
-    ])
-
-    expect(describeSchemaOrgGraphIssues(rendered)).toEqual([])
-  })
 })
 
 describe('createEntityIdReuseTracker', () => {
-  it('warns once when the same @id is emitted on different routes with different names', () => {
+  it('warns once when #identity or #/schema/* @id is emitted on different routes with different names', () => {
     const tracker = createEntityIdReuseTracker()
     const aliceGraph = render([
       definePerson({ name: 'Alice' }),
@@ -192,6 +116,33 @@ describe('createEntityIdReuseTracker', () => {
       'Routes "/authors/alice" ("Alice") and "/authors/bob" ("Bob") reuse "@id" "https://example.com#identity". Reusing one "@id" across routes merges distinct entities. Pass a unique "@id" such as "#/schema/person/<slug>" or a page-scoped "@id".',
     ])
     expect(tracker.check(charlieGraph, '/authors/charlie')).toEqual([])
+  })
+
+  it('skips #website and non-entity @ids when section names vary across routes', () => {
+    const tracker = createEntityIdReuseTracker()
+    const homeGraph = render([
+      defineWebSite({ name: 'Acme' }),
+    ], { host: 'https://example.com', url: 'https://example.com/', path: '/' })
+    const docsGraph = render([
+      defineWebSite({ name: 'Acme Docs' }),
+    ], { host: 'https://example.com', url: 'https://example.com/docs', path: '/docs' })
+    const customA = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@id': 'https://example.com/#webpage', '@type': 'WebPage', 'name': 'Home' },
+      ],
+    }
+    const customB = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@id': 'https://example.com/#webpage', '@type': 'WebPage', 'name': 'Docs' },
+      ],
+    }
+
+    expect(tracker.check(homeGraph, '/')).toEqual([])
+    expect(tracker.check(docsGraph, '/docs')).toEqual([])
+    expect(tracker.check(customA, '/')).toEqual([])
+    expect(tracker.check(customB, '/docs')).toEqual([])
   })
 
   it('does not warn when the same @id has the same name across different routes', () => {
@@ -249,6 +200,35 @@ describe('createEntityIdReuseTracker', () => {
 
     expect(tracker.check(post1, '/blog/1')).toEqual([])
     expect(tracker.check(post2, '/blog/2')).toEqual([])
+  })
+
+  it('scopes tracking by origin so different hosts never collide on relative @ids', () => {
+    const tracker = createEntityIdReuseTracker()
+    const tenantA = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@id': 'https://tenant-a.test/about#webpage', '@type': 'WebPage', 'url': 'https://tenant-a.test/about' },
+        { '@id': '/#identity', '@type': 'Organization', 'name': 'Tenant A' },
+      ],
+    }
+    const tenantB = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@id': 'https://tenant-b.test/contact#webpage', '@type': 'WebPage', 'url': 'https://tenant-b.test/contact' },
+        { '@id': '/#identity', '@type': 'Organization', 'name': 'Tenant B' },
+      ],
+    }
+    const tenantAConflict = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@id': 'https://tenant-a.test/team#webpage', '@type': 'WebPage', 'url': 'https://tenant-a.test/team' },
+        { '@id': '/#identity', '@type': 'Person', 'name': 'Different Entity' },
+      ],
+    }
+
+    expect(tracker.check(tenantA, '/about')).toEqual([])
+    expect(tracker.check(tenantB, '/contact')).toEqual([])
+    expect(tracker.check(tenantAConflict, '/team')).toHaveLength(1)
   })
 
   it('ignores nodes with missing @id, blank name, or missing route', () => {
@@ -390,14 +370,14 @@ describe('createEntityIdReuseTracker', () => {
       ],
     })
 
-    expect(tracker.check(mkGraph('https://example.com/#a', 'A1'), '/r1')).toEqual([])
-    expect(tracker.check(mkGraph('https://example.com/#b', 'B1'), '/r2')).toEqual([])
-    // Adding #c evicts #a (oldest).
-    expect(tracker.check(mkGraph('https://example.com/#c', 'C1'), '/r3')).toEqual([])
-    // #c is still tracked, so reusing #c with a different name warns.
-    expect(tracker.check(mkGraph('https://example.com/#c', 'C2'), '/r4')).toHaveLength(1)
-    // #a was evicted so re-recording it starts fresh rather than growing unboundedly.
-    expect(tracker.check(mkGraph('https://example.com/#a', 'A2'), '/r5')).toEqual([])
+    expect(tracker.check(mkGraph('https://example.com/#/schema/person/1', 'A1'), '/r1')).toEqual([])
+    expect(tracker.check(mkGraph('https://example.com/#/schema/person/2', 'B1'), '/r2')).toEqual([])
+    // Adding person/3 evicts person/1 (oldest).
+    expect(tracker.check(mkGraph('https://example.com/#/schema/person/3', 'C1'), '/r3')).toEqual([])
+    // person/3 is still tracked, so reusing person/3 with a different name warns.
+    expect(tracker.check(mkGraph('https://example.com/#/schema/person/3', 'C2'), '/r4')).toHaveLength(1)
+    // person/1 was evicted so re-recording it starts fresh rather than growing unboundedly.
+    expect(tracker.check(mkGraph('https://example.com/#/schema/person/1', 'A2'), '/r5')).toEqual([])
   })
 })
 
@@ -412,16 +392,12 @@ describe('warnOnSchemaOrgGraphIssues', () => {
     warnSpy.mockRestore()
   })
 
-  it('warns once per message for untyped nodes and empty FAQPage', () => {
+  it('warns once per message for untyped nodes', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const graph = JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@id': 'https://example.com/faq#webpage',
-          '@type': ['WebPage', 'FAQPage'],
-        },
-        { '@id': 'https://example.com/faq#/schema//1', 'name': 'Untyped' },
+        { '@id': 'https://example.com/clinic#/schema//1', 'name': 'Untyped' },
       ],
     })
     const { head, fire } = createFakeHead(graph)
@@ -430,9 +406,8 @@ describe('warnOnSchemaOrgGraphIssues', () => {
     fire()
     fire()
 
-    expect(warnSpy).toHaveBeenCalledTimes(2)
-    expect(warnSpy).toHaveBeenCalledWith('[nuxt-schema-org] FAQPage "https://example.com/faq#webpage" has no mainEntity. Add Question nodes with defineQuestion().')
-    expect(warnSpy).toHaveBeenCalledWith('[nuxt-schema-org] Node "https://example.com/faq#/schema//1" has no "@type", so search engines ignore it. Add "@type", or build it with a define function such as defineLocalBusiness().')
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+    expect(warnSpy).toHaveBeenCalledWith('[nuxt-schema-org] Node "https://example.com/clinic#/schema//1" has no "@type", so search engines ignore it. Add "@type", or build it with a define function such as defineLocalBusiness().')
     warnSpy.mockRestore()
   })
 
