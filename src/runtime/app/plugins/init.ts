@@ -1,12 +1,18 @@
-import { defineNuxtPlugin, injectHead } from 'nuxt/app'
+import { defineNuxtPlugin, injectHead, useRoute } from 'nuxt/app'
+import { warnOnSchemaOrgGraphIssues } from '../utils/dev-validation'
 import { initPlugin } from '../utils/shared'
-import { warnOnUntypedSchemaOrgNodes } from '../utils/untyped-nodes'
 
 export default defineNuxtPlugin({
   name: 'nuxt-schema-org:init',
   setup(nuxtApp) {
     initPlugin(nuxtApp)
-    if (import.meta.dev)
-      warnOnUntypedSchemaOrgNodes(injectHead(nuxtApp))
+    if (import.meta.dev) {
+      const route = useRoute()
+      warnOnSchemaOrgGraphIssues(injectHead(nuxtApp), {
+        route: import.meta.server
+          ? () => route?.path
+          : undefined,
+      })
+    }
   },
 })
